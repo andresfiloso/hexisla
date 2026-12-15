@@ -12,7 +12,6 @@ function outcome(m: MatchSummary): string {
 export function Sidebar({ list, selected, onSelect }: { list: MatchList; selected: string | null; onSelect: (id: string) => void }) {
   return (
     <aside className="sidebar">
-      <h1>Hexisla</h1>
       <h2>Matches</h2>
       <ul className="matches">
         {list.matches.map((m) => (
