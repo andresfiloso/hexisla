@@ -1,29 +1,29 @@
 import { RESOURCES, type Action, type Bag, type GameEvent, type Resource } from '@hexisla/engine';
 
-const RESOURCE: Record<Resource, string> = { wood: 'madera', brick: 'ladrillo', sheep: 'oveja', wheat: 'trigo', ore: 'mineral' };
-const CARD = { guard: 'guardia', roadworks: 'obras viales', bounty: 'cosecha', monopoly: 'acaparamiento', landmark: 'monumento' };
+const RESOURCE: Record<Resource, string> = { wood: 'wood', brick: 'brick', sheep: 'sheep', wheat: 'wheat', ore: 'ore' };
+const CARD = { guard: 'guard', roadworks: 'roadworks', bounty: 'bounty', monopoly: 'monopoly', landmark: 'landmark' };
 
 const cards = (b: Bag) => RESOURCES.filter((r) => b[r] > 0).map((r) => `${b[r]} ${RESOURCE[r]}`).join(' + ');
 
 function action(a: Action, name: (i: number) => string): string | null {
   switch (a.type) {
-    case 'buildSettlement': return `construye poblado en ${a.vertex}`;
-    case 'buildCity': return `mejora a ciudad en ${a.vertex}`;
-    case 'buildRoad': return `construye camino en ${a.edge}`;
-    case 'discard': return `descarta ${cards(a.resources)}`;
-    case 'moveBandit': return `mueve al ladrón a la casilla ${a.hex}`;
-    case 'buyDevCard': return 'compra carta';
-    case 'playGuard': return 'juega guardia';
-    case 'playRoadworks': return 'juega obras viales';
-    case 'playBounty': return `juega cosecha: ${a.resources.map((r) => RESOURCE[r]).join(' y ')}`;
-    case 'playMonopoly': return `juega acaparamiento de ${RESOURCE[a.resource]}`;
-    case 'bankTrade': return `cambia ${RESOURCE[a.give]} por ${RESOURCE[a.get]} con el banco`;
-    case 'offerTrade': return `ofrece ${cards(a.give)} por ${cards(a.get)}`;
-    case 'acceptTrade': return 'acepta';
-    case 'rejectTrade': return 'rechaza';
-    case 'counterTrade': return `contraoferta: da ${cards(a.give)} por ${cards(a.get)}`;
-    case 'confirmTrade': return `cierra trato con ${name(a.partner)}`;
-    case 'cancelTrade': return 'cancela la oferta';
+    case 'buildSettlement': return `builds a settlement at ${a.vertex}`;
+    case 'buildCity': return `upgrades to a city at ${a.vertex}`;
+    case 'buildRoad': return `builds a road at ${a.edge}`;
+    case 'discard': return `discards ${cards(a.resources)}`;
+    case 'moveBandit': return `moves the bandit to hex ${a.hex}`;
+    case 'buyDevCard': return 'buys a card';
+    case 'playGuard': return 'plays guard';
+    case 'playRoadworks': return 'plays roadworks';
+    case 'playBounty': return `plays bounty: ${a.resources.map((r) => RESOURCE[r]).join(' and ')}`;
+    case 'playMonopoly': return `plays monopoly on ${RESOURCE[a.resource]}`;
+    case 'bankTrade': return `trades ${RESOURCE[a.give]} for ${RESOURCE[a.get]} with the bank`;
+    case 'offerTrade': return `offers ${cards(a.give)} for ${cards(a.get)}`;
+    case 'acceptTrade': return 'accepts';
+    case 'rejectTrade': return 'rejects';
+    case 'counterTrade': return `counteroffers: gives ${cards(a.give)} for ${cards(a.get)}`;
+    case 'confirmTrade': return `closes the deal with ${name(a.partner)}`;
+    case 'cancelTrade': return 'cancels the offer';
     default: return null;
   }
 }
@@ -36,16 +36,16 @@ export function describe(event: GameEvent, names: string[]): string | null {
       const text = action(event.action, name);
       return text && `${name(event.player)} ${text}`;
     }
-    case 'rolled': return `${name(event.player)} tira ${event.dice[0] + event.dice[1]}`;
-    case 'stole': return `${name(event.player)} roba a ${name(event.victim)}`;
-    case 'monopolized': return `${name(event.player)} junta ${event.amount} ${RESOURCE[event.resource]}`;
+    case 'rolled': return `${name(event.player)} rolls ${event.dice[0] + event.dice[1]}`;
+    case 'stole': return `${name(event.player)} steals from ${name(event.victim)}`;
+    case 'monopolized': return `${name(event.player)} collects ${event.amount} ${RESOURCE[event.resource]}`;
     case 'award': {
-      const title = event.award === 'longestRoad' ? 'ruta más larga' : 'mayor guardia';
-      return event.holder === null ? `Nadie tiene la ${title}` : `${name(event.holder)} obtiene la ${title}`;
+      const title = event.award === 'longestRoad' ? 'longest road' : 'largest guard';
+      return event.holder === null ? `Nobody holds the ${title}` : `${name(event.holder)} takes the ${title}`;
     }
     case 'gameOver':
-      return event.winner === null ? 'Partida sin ganador (límite de turnos)' : `Gana ${name(event.winner)}`;
-    case 'drewCard': return event.card && `carta: ${CARD[event.card]}`;
+      return event.winner === null ? 'Match ended with no winner (turn limit)' : `${name(event.winner)} wins`;
+    case 'drewCard': return event.card && `card: ${CARD[event.card]}`;
     default: return null;
   }
 }

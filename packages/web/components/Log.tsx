@@ -4,9 +4,9 @@ import { shortName, type Frame } from '../lib/types.ts';
 import { SEAT_COLORS } from './theme.ts';
 
 const ORIGIN: Record<string, string> = {
-  plan: 'planificada',
-  auto: 'automática',
-  fallback: 'por defecto',
+  plan: 'planned',
+  auto: 'automatic',
+  fallback: 'default',
 };
 
 export function Log({ frames, cursor, seats, onSelect }: { frames: Frame[]; cursor: number; seats: string[]; onSelect: (i: number) => void }) {
@@ -28,7 +28,7 @@ export function Log({ frames, cursor, seats, onSelect }: { frames: Frame[]; curs
                 {f.lines.map((line, n) => <span key={n} className="line">{line}</span>)}
                 {f.why && <span className="why">{f.why}</span>}
                 {(ORIGIN[f.origin ?? ''] || substitute) && (
-                  <span className="tag">{[ORIGIN[f.origin ?? ''], substitute && `juega ${shortName(f.model!)}`].filter(Boolean).join(' · ')}</span>
+                  <span className="tag">{[ORIGIN[f.origin ?? ''], substitute && `plays ${shortName(f.model!)}`].filter(Boolean).join(' · ')}</span>
                 )}
               </span>
             </button>

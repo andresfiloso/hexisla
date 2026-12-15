@@ -7,7 +7,7 @@ const SIZE = 56;
 const px = (x: number) => (x * Math.sqrt(3) * SIZE) / 2;
 const py = (y: number) => (y * SIZE) / 2;
 
-const PORT_LABEL: Record<PortType, string> = { any: '3:1', wood: 'Ma', brick: 'La', sheep: 'Ov', wheat: 'Tr', ore: 'Mi' };
+const PORT_LABEL: Record<PortType, string> = { any: '3:1', wood: 'Wo', brick: 'Br', sheep: 'Sh', wheat: 'Wh', ore: 'Or' };
 
 export function Board({ board, frame }: { board: BoardData; frame: Frame }) {
   const at = (v: number) => ({ x: px(board.vertices[v].x), y: py(board.vertices[v].y) });
@@ -17,7 +17,7 @@ export function Board({ board, frame }: { board: BoardData; frame: Frame }) {
   });
 
   return (
-    <svg className="board" viewBox="-330 -300 660 600" role="img" aria-label="Tablero">
+    <svg className="board" viewBox="-330 -300 660 600" role="img" aria-label="Board">
       {ports.map((e) => {
         const [a, b] = e.vertices.map(at);
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };

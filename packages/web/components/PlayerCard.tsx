@@ -22,11 +22,11 @@ export function PlayerCard({ seat, model, frame }: { seat: number; model: string
         ))}
       </div>
       <footer>
-        <span>{p.devCards.length ? p.devCards.map((c) => CARD_LABEL[c]).join(', ') : 'Sin cartas especiales'}</span>
+        <span>{p.devCards.length ? p.devCards.map((c) => CARD_LABEL[c]).join(', ') : 'No special cards'}</span>
         <span className="awards">
-          {p.playedGuards > 0 && <em>{p.playedGuards} {p.playedGuards === 1 ? 'guardia' : 'guardias'}</em>}
-          {frame.longestRoad === seat && <em className="award">Ruta más larga</em>}
-          {frame.largestGuard === seat && <em className="award">Mayor guardia</em>}
+          {p.playedGuards > 0 && <em>{p.playedGuards} {p.playedGuards === 1 ? 'guard' : 'guards'}</em>}
+          {frame.longestRoad === seat && <em className="award">Longest road</em>}
+          {frame.largestGuard === seat && <em className="award">Largest guard</em>}
         </span>
       </footer>
     </article>

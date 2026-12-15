@@ -21,11 +21,11 @@ const { values } = parseArgs({
 const kinds = values.players.split(',');
 const games = Number(values.games);
 if (kinds.length < 3 || kinds.length > 4 || kinds.some((k) => !Object.hasOwn(BOTS, k))) {
-  console.error(`--players: 3 o 4 de ${Object.keys(BOTS).join(', ')}, separados por coma`);
+  console.error(`--players: 3 or 4 of ${Object.keys(BOTS).join(', ')}, comma-separated`);
   process.exit(1);
 }
 if (!Number.isInteger(games) || games < 1) {
-  console.error('--games: entero mayor que 0');
+  console.error('--games: integer greater than 0');
   process.exit(1);
 }
 
@@ -58,12 +58,12 @@ for (let game = 0; game < games; game++) {
   decisions += result.decisions.reduce((a, b) => a + b, 0);
   moves += result.moves.length;
   turns += result.state.turn;
-  if (games === 1) console.log('\nPuntos:', names.map((n, i) => `${n} ${result.points[i]}`).join(', '));
+  if (games === 1) console.log('\nPoints:', names.map((n, i) => `${n} ${result.points[i]}`).join(', '));
 }
 
-console.log(`\nSemilla: ${seed}`);
-console.log(`Partidas: ${games} (sin ganador: ${unfinished})`);
-console.log('Victorias:', names.map((n, i) => `${n} ${wins[i]}`).join(', '));
+console.log(`\nSeed: ${seed}`);
+console.log(`Matches: ${games} (no winner: ${unfinished})`);
+console.log('Wins:', names.map((n, i) => `${n} ${wins[i]}`).join(', '));
 console.log(
-  `Promedio por partida: ${Math.round(turns / games)} turnos, ${Math.round(moves / games)} jugadas, ${Math.round(decisions / games)} decisiones`,
+  `Average per match: ${Math.round(turns / games)} turns, ${Math.round(moves / games)} moves, ${Math.round(decisions / games)} decisions`,
 );

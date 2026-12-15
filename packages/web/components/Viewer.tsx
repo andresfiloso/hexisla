@@ -95,28 +95,28 @@ export function Viewer() {
         <>
           <section className="table">
             <div className="status">
-              <span>Turno {frame.turn}</span>
+              <span>Turn {frame.turn}</span>
               {frame.dice && <span className="dice">{frame.dice[0]} + {frame.dice[1]} = <b>{frame.dice[0] + frame.dice[1]}</b></span>}
               <span>
                 {frame.winner !== null
-                  ? `Ganó ${shortName(match.summary.seats[frame.winner])}`
+                  ? `${shortName(match.summary.seats[frame.winner])} won`
                   : live && index === last && frame.actor !== null
-                    ? `Pensando: ${shortName(match.summary.seats[frame.actor])}`
+                    ? `Thinking: ${shortName(match.summary.seats[frame.actor])}`
                     : ''}
               </span>
-              {live && <span className="badge">EN VIVO</span>}
+              {live && <span className="badge">LIVE</span>}
             </div>
             <Board board={match.board} frame={frame} />
             <div className="controls">
               <button type="button" onClick={() => { if (index >= last) setCursor(0); setPlaying(!playing); }}>
-                {playing ? 'Pausa' : 'Reproducir'}
+                {playing ? 'Pause' : 'Play'}
               </button>
-              <input type="range" min={0} max={last} value={index} onChange={(e) => seek(Number(e.target.value))} aria-label="Jugada" />
+              <input type="range" min={0} max={last} value={index} onChange={(e) => seek(Number(e.target.value))} aria-label="Move" />
               <span className="count">{index}/{last}</span>
-              <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Velocidad">
+              <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Speed">
                 {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
               </select>
-              <button type="button" onClick={() => seek(last)}>{live ? 'Ir al vivo' : 'Final'}</button>
+              <button type="button" onClick={() => seek(last)}>{live ? 'Go live' : 'End'}</button>
             </div>
             <div className="players">
               {match.summary.seats.map((model, seat) => <PlayerCard key={seat} seat={seat} model={model} frame={frame} />)}
@@ -126,7 +126,7 @@ export function Viewer() {
         </>
       ) : (
         <section className="table empty">
-          {error ?? (id ? 'Cargando…' : 'Todavía no hay partidas. Corré pnpm arena o pnpm match --record.')}
+          {error ?? (id ? 'Loading…' : 'No matches yet. Run pnpm arena or pnpm match --record.')}
         </section>
       )}
     </main>

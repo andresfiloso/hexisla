@@ -35,7 +35,7 @@ if (values.list) {
 }
 if (existsSync('.env')) process.loadEnvFile('.env');
 if (!process.env.AI_GATEWAY_API_KEY) {
-  console.error('Falta AI_GATEWAY_API_KEY en .env');
+  console.error('Missing AI_GATEWAY_API_KEY in .env');
   process.exit(1);
 }
 
@@ -43,7 +43,7 @@ const seats = values.players.split(',');
 const maxTurns = Number(values.turns);
 const games = Number(values.games);
 if (seats.length < 3 || seats.length > 4 || !Number.isInteger(maxTurns) || maxTurns < 1 || !Number.isInteger(games) || games < 1) {
-  console.error('--players: 3 o 4 (modelo gratis, greedy o random). --turns y --games: enteros mayores que 0');
+  console.error('--players: 3 or 4 (free model, greedy or random). --turns and --games: integers greater than 0');
   process.exit(1);
 }
 
@@ -107,10 +107,10 @@ async function playMatch(seed: string): Promise<boolean> {
     });
     outcome = { winner: result.state.winner, points: result.points, fallbacks: result.fallbacks, decisions: result.decisions };
     recorder.result(result);
-    console.log('\nPuntos:', names.map((n, i) => `${n}: ${result.points[i]}`).join(' | '));
-    console.log('Jugadas por defecto:', result.fallbacks.join(', '), '| decisiones:', result.decisions.join(', '));
+    console.log('\nPoints:', names.map((n, i) => `${n}: ${result.points[i]}`).join(' | '));
+    console.log('Default moves:', result.fallbacks.join(', '), '| decisions:', result.decisions.join(', '));
   } catch (error) {
-    console.error(`\nPartida detenida: ${(error as Error).message}`);
+    console.error(`\nMatch stopped: ${(error as Error).message}`);
     recorder.abort((error as Error).message);
     ok = false;
   } finally {
@@ -118,10 +118,10 @@ async function playMatch(seed: string): Promise<boolean> {
     save({ ...outcome, substitutions });
     const sum = (key: 'inputTokens' | 'outputTokens') => logs.reduce((n, l) => n + l[key], 0);
     console.log(
-      `Llamadas: ${logs.length} (con error: ${logs.filter((l) => l.error).length}) | jugadas: ${moves.length} | tokens entrada/salida: ${sum('inputTokens')}/${sum('outputTokens')} | ${Math.round((Date.now() - started) / 1000)}s`,
+      `Calls: ${logs.length} (with error: ${logs.filter((l) => l.error).length}) | moves: ${moves.length} | input/output tokens: ${sum('inputTokens')}/${sum('outputTokens')} | ${Math.round((Date.now() - started) / 1000)}s`,
     );
-    if (substitutions.length) console.log('Sustituciones:', substitutions.map((m) => m.join(' > ')).join('; '));
-    console.log(`Registro: ${file} | datos: ${recorder.file} | semilla: ${seed}`);
+    if (substitutions.length) console.log('Substitutions:', substitutions.map((m) => m.join(' > ')).join('; '));
+    console.log(`Log: ${file} | data: ${recorder.file} | seed: ${seed}`);
   }
   return ok;
 }
