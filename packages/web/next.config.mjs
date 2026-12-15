@@ -6,4 +6,6 @@ export default {
   transpilePackages: ['@hexisla/engine', '@hexisla/runner'],
   turbopack: { root: path.resolve(import.meta.dirname, '../..') },
   devIndicators: false,
+  // Matches are read with a dynamic path, so tracing cannot see them.
+  outputFileTracingIncludes: { '/api/**/*': ['./demo/**/*'] },
 };

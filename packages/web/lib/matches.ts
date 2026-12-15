@@ -1,11 +1,24 @@
 /** Reads the JSONL match files. The seed stays here: browsers only get frames. */
+import { readdirSync } from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { actorOf, applyAction, createGame, points, type Action, type GameConfig, type GameEvent, type GameState } from '@hexisla/engine';
 import { describe } from '@hexisla/runner/describe';
 import { shortName, type Frame, type MatchData, type MatchList, type MatchSummary, type Ranking, type Status } from './types.ts';
 
-export const DATA_DIR = process.env.HEXISLA_DATA ?? path.resolve(/*turbopackIgnore: true*/ process.cwd(), '../../data');
+const LOCAL_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), '../../data');
+const DEMO_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'demo');
+
+function hasMatches(dir: string): boolean {
+  try {
+    return readdirSync(/*turbopackIgnore: true*/ dir).some((f) => f.endsWith('.jsonl'));
+  } catch {
+    return false;
+  }
+}
+
+/** HEXISLA_DATA wins; else the repo's `data/`; else the bundled demo match (deployments have no `data/`). */
+export const DATA_DIR = process.env.HEXISLA_DATA ?? (hasMatches(LOCAL_DIR) ? LOCAL_DIR : DEMO_DIR);
 
 /** A match with no new moves for this long is no longer considered live. */
 const STALE_MS = 5 * 60_000;
