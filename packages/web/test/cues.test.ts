@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cues, lastRoll } from '../lib/cues.ts';
+import { cues, lastRoll, rollCounts } from '../lib/cues.ts';
 import type { Frame } from '../lib/types.ts';
 
 const seat = () => ({
@@ -30,5 +30,8 @@ describe('cues', () => {
     const frames = [frame(), frame({ dice: [6, 2] }), frame({ dice: [6, 2] }), frame()];
     expect(lastRoll(frames, 3)).toEqual({ dice: [6, 2], at: 1 });
     expect(lastRoll(frames, 0)).toBeNull();
+    // Seen on two frames, rolled once.
+    expect(rollCounts(frames, 3)[8 - 2]).toBe(1);
+    expect(rollCounts(frames, 3).reduce((a, b) => a + b)).toBe(1);
   });
 });

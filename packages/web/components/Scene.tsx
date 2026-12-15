@@ -1,11 +1,13 @@
 'use client';
 import type { Board as BoardData } from '@hexisla/engine';
-import { useEffect, useRef, useState } from 'react';
-import { lastRoll } from '../lib/cues.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { lastRoll, rollCounts } from '../lib/cues.ts';
 import type { Frame } from '../lib/types.ts';
-import { Board } from './Board.tsx';
+import { Board, HEX } from './Board.tsx';
 import { ResourceCard } from './Cards.tsx';
 import { Dice } from './Dice.tsx';
+import { DiceStats } from './DiceStats.tsx';
+import { Flights } from './Flights.tsx';
 import { Seat, type Side } from './Seat.tsx';
 import { RESOURCE_ORDER } from './theme.ts';
 
@@ -13,6 +15,9 @@ import { RESOURCE_ORDER } from './theme.ts';
 const WIDTH = 1360;
 const HEIGHT = 880;
 const BANK_PER_RESOURCE = 19;
+/** The island's box on the table and the board drawing inside it; keep in step with the CSS and Board. */
+const ISLAND = { left: 312, top: 118, width: 700, height: 596 };
+const VIEW = { x: -310, y: -290, width: 620, height: 590 };
 
 /** Clockwise from the near side, in turn order. */
 const SIDES: Record<number, Side[]> = {
@@ -25,6 +30,21 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
   const [scale, setScale] = useState(0);
   const frame = frames[index];
   const roll = lastRoll(frames, index);
+
+  const hexAt = useCallback(
+    (id: number) => {
+      const { q, r } = board.hexes[id];
+      const zoom = Math.min(ISLAND.width / VIEW.width, ISLAND.height / VIEW.height);
+      // Same projection as the board drawing, which SVG centres inside its box.
+      const x = (2 * q + r) * ((Math.sqrt(3) * HEX) / 2);
+      const y = 3 * r * (HEX / 2);
+      return {
+        x: ISLAND.left + (ISLAND.width - VIEW.width * zoom) / 2 + (x - VIEW.x) * zoom,
+        y: ISLAND.top + (ISLAND.height - VIEW.height * zoom) / 2 + (y - VIEW.y) * zoom,
+      };
+    },
+    [board],
+  );
 
   useEffect(() => {
     const element = room.current!;
@@ -52,9 +72,11 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
             <small>bank</small>
           </div>
           {roll && <Dice dice={roll.dice} rollId={roll.at} stale={!frame.dice} />}
+          <DiceStats counts={rollCounts(frames, index)} last={frame.dice ? frame.dice[0] + frame.dice[1] : null} />
           {seats.map((model, seat) => (
             <Seat key={seat} seat={seat} side={SIDES[seats.length][seat]} model={model} frame={frame} />
           ))}
+          <Flights board={board} frames={frames} index={index} sides={SIDES[seats.length]} hexAt={hexAt} />
         </div>
       </div>
     </div>

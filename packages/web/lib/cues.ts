@@ -30,3 +30,13 @@ export function lastRoll(frames: Frame[], index: number): { dice: [number, numbe
   }
   return null;
 }
+
+/** Times each sum from 2 to 12 was rolled, up to `index`. */
+export function rollCounts(frames: Frame[], index: number): number[] {
+  const counts = Array<number>(11).fill(0);
+  for (let i = 1; i <= index; i++) {
+    const { dice } = frames[i];
+    if (dice && !frames[i - 1].dice) counts[dice[0] + dice[1] - 2]++;
+  }
+  return counts;
+}

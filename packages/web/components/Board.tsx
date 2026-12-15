@@ -3,9 +3,10 @@ import type { Frame } from '../lib/types.ts';
 import { TerrainArt } from './Icon.tsx';
 import { SEAT_COLORS, TERRAIN } from './theme.ts';
 
-const SIZE = 56;
-const px = (x: number) => (x * Math.sqrt(3) * SIZE) / 2;
-const py = (y: number) => (y * SIZE) / 2;
+/** Hex radius in the drawing's own units. */
+export const HEX = 56;
+const px = (x: number) => (x * Math.sqrt(3) * HEX) / 2;
+const py = (y: number) => (y * HEX) / 2;
 
 export function Board({ board, frame }: { board: BoardData; frame: Frame }) {
   const at = (v: number) => ({ x: px(board.vertices[v].x), y: py(board.vertices[v].y) });

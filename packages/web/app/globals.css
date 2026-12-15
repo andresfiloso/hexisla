@@ -105,7 +105,7 @@ th:first-child, td:first-child { text-align: left; }
 .supply svg { width: 22px; height: 18px; }
 
 .bubble { position: absolute; bottom: calc(100% + 8px); z-index: 2; width: max-content; max-width: 250px; padding: 7px 11px; border-radius: 12px; background: #f4efe0; color: #17222e; font-size: 13px; box-shadow: 0 6px 18px #0009; animation: appear 0.25s; }
-.seat-top .bubble { bottom: auto; top: 0; left: calc(100% + 16px); max-width: 210px; }
+.seat-top .bubble { bottom: auto; top: 0; right: calc(100% + 16px); max-width: 210px; }
 .seat-bottom .bubble { bottom: 0; left: calc(100% + 16px); max-width: 210px; }
 .bubble q { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: #55606c; font-size: 12px; }
 
@@ -145,6 +145,28 @@ th:first-child, td:first-child { text-align: left; }
 .why { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .tag { color: var(--muted); font-size: 11px; font-style: italic; }
 
+.dice-stats { position: absolute; right: 26px; top: 22px; width: 240px; padding: 8px 6px 6px; border-radius: 12px; background: #0b1420b3; }
+.dice-stats figcaption { display: flex; gap: 10px; align-items: baseline; padding: 0 6px; font-size: 11px; color: var(--muted); }
+.dice-stats figcaption b { margin-right: auto; font-size: 13px; color: var(--text); }
+.key-bar::before, .key-line::before { content: ''; display: inline-block; width: 9px; margin-right: 4px; vertical-align: middle; }
+.key-bar::before { height: 9px; background: var(--accent); }
+.key-line::before { border-top: 2px dashed #f2d98a; }
+.dice-stats svg { display: block; width: 100%; }
+.dice-stats text { font: 10px system-ui; text-anchor: middle; fill: var(--muted); }
+.dice-stats .times { fill: var(--text); }
+.bar .fill { fill: var(--accent); }
+.bar.last .fill { fill: #fff; }
+.bar.last text { fill: #fff; font-weight: 700; }
+.expected { fill: none; stroke: #f2d98a; stroke-width: 2; stroke-dasharray: 4 3; pointer-events: none; }
+
+.flight { position: absolute; left: -22px; top: -31px; z-index: 3; pointer-events: none; animation: fly 0.9s ease-in-out both; }
+@keyframes fly {
+  0% { translate: var(--from); scale: 0.5; opacity: 0; }
+  15% { opacity: 1; scale: 1.25; }
+  85% { opacity: 1; }
+  100% { translate: var(--to); scale: 0.9; opacity: 0; }
+}
+
 @media (max-width: 800px) {
   .sidebar, .log { position: absolute; z-index: 3; top: 48px; bottom: 0; }
   .log { right: 0; }
@@ -152,5 +174,7 @@ th:first-child, td:first-child { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* Without its animation a flying card would never leave. */
+  .flight { display: none; }
 }
 .piles, .dev-cards { zoom: 1.12; }
