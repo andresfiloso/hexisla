@@ -1,0 +1,19 @@
+{
+  "name": "hexisla",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "match": "tsx packages/runner/src/cli.ts",
+    "arena": "tsx packages/runner/src/arena.ts",
+    "web": "pnpm --filter @hexisla/web dev"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

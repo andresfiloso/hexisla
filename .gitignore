@@ -1,0 +1,8 @@
+node_modules
+.env*
+matches/
+data/
+*.log
+.DS_Store
+.next/
+next-env.d.ts
