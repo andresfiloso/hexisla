@@ -28,7 +28,7 @@ interface Meta extends Record<string, unknown> {
   agents: (AgentState | null)[];
 }
 
-export async function createMatch({ seats = DEFAULT_SEATS, maxTurns = 30, seed }: ArenaInput): Promise<{ id: string }> {
+export async function createMatch({ seats = DEFAULT_SEATS, maxTurns = 400, seed }: ArenaInput): Promise<{ id: string }> {
   'use step';
   if (seats.length < 3 || seats.length > 4 || !Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > 400) {
     throw new FatalError('seats: 3 or 4; maxTurns: an integer from 1 to 400');

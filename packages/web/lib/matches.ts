@@ -122,6 +122,7 @@ function snapshot(state: GameState, move: Partial<Frame>): Frame {
       cities: p.cities,
       points: points(state, i),
     })),
+    trade: state.trade && { seat: state.current, ...state.trade },
     longestRoad: state.longestRoad.holder,
     largestGuard: state.largestGuard.holder,
     winner: state.winner,

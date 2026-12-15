@@ -1,4 +1,4 @@
-import type { Bag, Board, DevCard, Phase } from '@hexisla/engine';
+import type { Bag, Board, DevCard, Phase, TradeState } from '@hexisla/engine';
 
 export interface SeatState {
   resources: Bag;
@@ -24,6 +24,8 @@ export interface Frame {
   dice: [number, number] | null;
   bandit: number;
   players: SeatState[];
+  /** The offer awaiting answers or confirmation, and who made it. */
+  trade: (TradeState & { seat: number }) | null;
   longestRoad: number | null;
   largestGuard: number | null;
   winner: number | null;

@@ -8,7 +8,7 @@ const seat = () => ({
 });
 const frame = (patch: Partial<Frame> = {}): Frame => ({
   turn: 1, seat: 0, origin: null, model: null, why: null, lines: [], phase: 'main', actor: 0,
-  dice: null, bandit: 0, players: [seat(), seat()], longestRoad: null, largestGuard: null, winner: null,
+  dice: null, bandit: 0, players: [seat(), seat()], trade: null, longestRoad: null, largestGuard: null, winner: null,
   ...patch,
 });
 

@@ -2,6 +2,7 @@
 import type { Board as BoardData } from '@hexisla/engine';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lastRoll, rollCounts } from '../lib/cues.ts';
+import { tradeView } from '../lib/trade.ts';
 import type { Frame } from '../lib/types.ts';
 import { Board, HEX } from './Board.tsx';
 import { ResourceCard } from './Cards.tsx';
@@ -10,6 +11,7 @@ import { DiceStats } from './DiceStats.tsx';
 import { Flights } from './Flights.tsx';
 import { Seat, type Side } from './Seat.tsx';
 import { RESOURCE_ORDER } from './theme.ts';
+import { TradeOffer } from './TradeOffer.tsx';
 
 /** The table is laid out at this size and scaled to whatever room there is. */
 const WIDTH = 1360;
@@ -30,6 +32,7 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
   const [scale, setScale] = useState(0);
   const frame = frames[index];
   const roll = lastRoll(frames, index);
+  const trade = tradeView(frames, index);
 
   const hexAt = useCallback(
     (id: number) => {
@@ -60,7 +63,7 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
       <div className="scaler" style={{ width: WIDTH, height: HEIGHT, transform: `translate(-50%, -50%) scale(${scale})` }}>
         <div className="tabletop">
           <div className="island">
-            <Board board={board} frame={frame} />
+            <Board board={board} frame={frame} rolled={roll?.at === index ? roll.dice[0] + roll.dice[1] : null} />
           </div>
           <div className="bank" title="Bank">
             {RESOURCE_ORDER.map((r) => (
@@ -76,6 +79,7 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
           {seats.map((model, seat) => (
             <Seat key={seat} seat={seat} side={SIDES[seats.length][seat]} model={model} frame={frame} />
           ))}
+          {trade && <TradeOffer trade={trade} seats={seats} />}
           <Flights board={board} frames={frames} index={index} sides={SIDES[seats.length]} hexAt={hexAt} />
         </div>
       </div>

@@ -8,7 +8,7 @@ export const HEX = 56;
 const px = (x: number) => (x * Math.sqrt(3) * HEX) / 2;
 const py = (y: number) => (y * HEX) / 2;
 
-export function Board({ board, frame }: { board: BoardData; frame: Frame }) {
+export function Board({ board, frame, rolled }: { board: BoardData; frame: Frame; rolled: number | null }) {
   const at = (v: number) => ({ x: px(board.vertices[v].x), y: py(board.vertices[v].y) });
   const ports = board.edges.filter((e) => {
     const [a, b] = e.vertices.map((v) => board.vertices[v]);
@@ -64,6 +64,13 @@ export function Board({ board, frame }: { board: BoardData; frame: Frame }) {
           </g>
         );
       })}
+
+      {/* The tiles that just paid out, drawn above their neighbours so the outline is whole. */}
+      {board.hexes
+        .filter((h) => rolled !== null && h.token === rolled && h.id !== frame.bandit)
+        .map((h) => (
+          <polygon key={h.id} points={h.vertices.map((v) => `${at(v).x},${at(v).y}`).join(' ')} className="hex-lit" />
+        ))}
 
       {/* One element that keeps existing, so it slides from hex to hex. */}
       <g className="bandit" style={{ transform: `translate(${px(2 * robbed.q + robbed.r) + 26}px, ${py(3 * robbed.r) + 6}px)` }}>

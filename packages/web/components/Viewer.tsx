@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { cues } from '../lib/cues.ts';
+import { hold } from '../lib/pace.ts';
 import { shortName, type MatchData, type MatchList } from '../lib/types.ts';
 import { Hand } from './Hand.tsx';
 import { Log } from './Log.tsx';
@@ -76,9 +77,9 @@ export function Viewer() {
       setCursor(null);
       return;
     }
-    const timer = setTimeout(() => setCursor(index + 1), 1000 / speed);
+    const timer = setTimeout(() => setCursor(index + 1), hold(match!.frames, index) / speed);
     return () => clearTimeout(timer);
-  }, [playing, index, last, speed]);
+  }, [playing, index, last, speed, match]);
 
   useEffect(() => {
     window.addEventListener('pointerdown', unlockAudio);
