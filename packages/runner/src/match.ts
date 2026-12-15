@@ -1,0 +1,137 @@
+import {
+  actorOf,
+  applyAction,
+  createGame,
+  legalActions,
+  points,
+  validate,
+  viewFor,
+  type Action,
+  type GameConfig,
+  type GameEvent,
+  type GameState,
+  type PlayerView,
+} from '@hexisla/engine';
+import { FatalPlayerError, type DecisionMeta, type Player } from '@hexisla/players';
+
+export interface MatchOptions {
+  config: Omit<GameConfig, 'players'>;
+  players: Player[];
+  /** Time a player has per decision. */
+  timeoutMs?: number;
+  onEvent?: (event: GameEvent) => void;
+  /** Called after each move, to persist the match as it goes. */
+  onMove?: (move: Move) => void;
+  onDecision?: (decision: Decision) => void;
+}
+
+export interface Move {
+  player: number;
+  action: Action;
+}
+
+/** Everything about one move: what the player saw, could do and did. */
+export interface Decision extends Omit<DecisionMeta, 'origin'> {
+  origin: DecisionMeta['origin'] | 'forced' | 'fallback';
+  turn: number;
+  seat: number;
+  view: PlayerView;
+  legal: Action[];
+  action: Action;
+}
+
+export interface MatchResult {
+  state: GameState;
+  moves: Move[];
+  points: number[];
+  /** Per seat: decisions asked, and decisions replaced by the default move. */
+  decisions: number[];
+  fallbacks: number[];
+}
+
+/** Move used when a player fails to give a legal one: never spends anything by choice. */
+export function defaultAction(legal: Action[]): Action {
+  const safe = ['endTurn', 'rejectTrade', 'cancelTrade', 'roll'];
+  return legal.find((a) => safe.includes(a.type)) ?? legal[0];
+}
+
+function withTimeout<T>(work: (signal: AbortSignal) => T | Promise<T>, ms: number): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('timed out'));
+    }, ms);
+  });
+  return Promise.race([Promise.resolve().then(() => work(controller.signal)), expired]).finally(() => clearTimeout(timer));
+}
+
+export async function runMatch({ config, players, timeoutMs = 60_000, onEvent, onMove, onDecision }: MatchOptions): Promise<MatchResult> {
+  let state = createGame({ ...config, players: players.length });
+  const moves: Move[] = [];
+  const decisions = players.map(() => 0);
+  const fallbacks = players.map(() => 0);
+
+  for (let seat = actorOf(state); seat !== null; seat = actorOf(state)) {
+    const legal = legalActions(state, seat);
+    let action = legal[0];
+    let meta: Omit<Decision, 'turn' | 'seat' | 'view' | 'legal' | 'action'> = { origin: 'forced' };
+    const view = viewFor(state, seat);
+
+    // A forced move needs no decision, so it costs no model call.
+    if (legal.length > 1) {
+      decisions[seat]++;
+      let chosen: Action | null = null;
+      let error: string | undefined;
+      // One retry only: every attempt can cost quota.
+      for (let attempt = 0; attempt < 2 && !chosen; attempt++) {
+        let reported: DecisionMeta = { origin: players[seat].kind === 'human' ? 'human' : 'code' };
+        try {
+          const answer = await withTimeout(
+            (signal) =>
+              players[seat].decide({
+                view: structuredClone(view),
+                legal: structuredClone(legal),
+                error,
+                signal,
+                report: (r) => (reported = r),
+              }),
+            timeoutMs,
+          );
+          error = validate(state, seat, answer) ?? undefined;
+          if (!error) {
+            chosen = answer;
+            meta = reported;
+          }
+        } catch (cause) {
+          if (cause instanceof FatalPlayerError) throw cause;
+          error = cause instanceof Error ? cause.message : String(cause);
+        }
+      }
+      if (!chosen) {
+        fallbacks[seat]++;
+        meta = { origin: 'fallback' };
+      }
+      action = chosen ?? defaultAction(legal);
+    }
+
+    const turn = state.turn;
+    const result = applyAction(state, seat, action);
+    // The action as logged by the engine, without any extra field a player sent.
+    const logged = result.events[0];
+    if (logged.type === 'action') action = logged.action;
+    onDecision?.({ ...meta, turn, seat, view, legal, action });
+    state = result.state;
+    moves.push({ player: seat, action });
+    onMove?.({ player: seat, action });
+    for (const event of result.events) onEvent?.(event);
+  }
+
+  return { state, moves, points: players.map((_, i) => points(state, i)), decisions, fallbacks };
+}
+
+/** Rebuilds a finished or partial game from its seed and moves. */
+export function replay(config: GameConfig, moves: Move[]): GameState {
+  return moves.reduce((state, m) => applyAction(state, m.player, m.action).state, createGame(config));
+}
