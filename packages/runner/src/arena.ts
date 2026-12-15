@@ -7,17 +7,9 @@ import { greedyBot, randomBot, type Player } from '@hexisla/players';
 import { createRecorder } from './dataset.ts';
 import { describe } from './describe.ts';
 import { runMatch, type Move } from './match.ts';
+import { BACKUPS, DEFAULT_SEATS } from './seats.ts';
 
 const BOTS: Record<string, (name: string) => Player> = { greedy: greedyBot, random: randomBot };
-const DEFAULT_SEATS = [
-  'meta/muse-ember-1.1',
-  'nvidia/nemotron-3.5-lightning-free',
-  'reflection/beam-contributor',
-  'subquadratic/subq-savant-1.4',
-];
-/** Fastest first. A backup may be a model already playing in another seat. */
-const BACKUPS = ['nvidia/nemotron-3.5-lightning-free', 'meta/muse-ember-1.1', 'reflection/beam-contributor'];
-
 const { values } = parseArgs({
   options: {
     players: { type: 'string', default: DEFAULT_SEATS.join(',') },

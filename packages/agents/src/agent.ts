@@ -16,6 +16,15 @@ export interface AgentLog {
   error?: string;
 }
 
+/** What an agent remembers between decisions. Plain JSON, so a match can resume in another process. */
+export interface AgentState {
+  queue: string[];
+  models: string[];
+  failures: number;
+  plan: string[];
+  planTurn: number;
+}
+
 export interface AgentOptions {
   name: string;
   model: string;
@@ -27,11 +36,14 @@ export interface AgentOptions {
   /** Reject, without a model call, offers asking for cards the agent does not hold. */
   autoReject?: boolean;
   wait?: (ms: number) => Promise<void>;
+  /** Picks up where a previous agent left off. */
+  restore?: AgentState;
 }
 
 export interface Agent extends Player {
   /** Every model this seat has used. More than one means a substitution. */
   models: string[];
+  state(): AgentState;
 }
 
 export function parseAnswer(text: string): { why?: string; moves: string[] } {
@@ -66,11 +78,12 @@ const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 export function createAgent(options: AgentOptions): Agent {
   const { name, complete = gatewayComplete, onLog, maxFailures = 3, wait = sleep, autoReject = true } = options;
-  const queue = [options.model, ...(options.backups ?? [])];
-  const models = [queue[0]];
-  let failures = 0;
-  let plan: string[] = [];
-  let planTurn = -1;
+  const { restore } = options;
+  const queue = restore ? [...restore.queue] : [options.model, ...(options.backups ?? [])];
+  const models = restore ? [...restore.models] : [queue[0]];
+  let failures = restore?.failures ?? 0;
+  let plan: string[] = restore ? [...restore.plan] : [];
+  let planTurn = restore?.planTurn ?? -1;
 
   function fail(): void {
     if (++failures < maxFailures) return;
@@ -140,5 +153,6 @@ export function createAgent(options: AgentOptions): Agent {
     }
   }
 
-  return { name, kind: 'agent', models, decide };
+  const state = (): AgentState => ({ queue: [...queue], models: [...models], failures, plan: [...plan], planTurn });
+  return { name, kind: 'agent', models, decide, state };
 }

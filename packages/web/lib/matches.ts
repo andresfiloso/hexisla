@@ -1,24 +1,8 @@
 /** Reads the JSONL match files. The seed stays here: browsers only get frames. */
-import { readdirSync } from 'node:fs';
-import { readFile, readdir, stat } from 'node:fs/promises';
-import path from 'node:path';
 import { actorOf, applyAction, createGame, points, type Action, type GameConfig, type GameEvent, type GameState } from '@hexisla/engine';
 import { describe } from '@hexisla/runner/describe';
+import { getStore } from './store.ts';
 import { shortName, type Frame, type MatchData, type MatchList, type MatchSummary, type Ranking, type Status } from './types.ts';
-
-const LOCAL_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), '../../data');
-const DEMO_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'demo');
-
-function hasMatches(dir: string): boolean {
-  try {
-    return readdirSync(/*turbopackIgnore: true*/ dir).some((f) => f.endsWith('.jsonl'));
-  } catch {
-    return false;
-  }
-}
-
-/** HEXISLA_DATA wins; else the repo's `data/`; else the bundled demo match (deployments have no `data/`). */
-export const DATA_DIR = process.env.HEXISLA_DATA ?? (hasMatches(LOCAL_DIR) ? LOCAL_DIR : DEMO_DIR);
 
 /** A match with no new moves for this long is no longer considered live. */
 const STALE_MS = 5 * 60_000;
@@ -79,13 +63,8 @@ const ID = /^[\w-]+$/;
 
 export async function readMatch(id: string): Promise<MatchFile | null> {
   if (!ID.test(id)) return null; // The id becomes a file name.
-  const file = path.join(/*turbopackIgnore: true*/ DATA_DIR, `${id}.jsonl`);
-  try {
-    const [text, info] = await Promise.all([readFile(file, 'utf8'), stat(file)]);
-    return parseMatch(id, text, Date.now() - info.mtimeMs);
-  } catch {
-    return null;
-  }
+  const raw = await getStore().read(id);
+  return raw && parseMatch(id, raw.text, raw.ageMs);
 }
 
 export function ranking(matches: MatchSummary[]): Ranking[] {
@@ -106,9 +85,18 @@ export function ranking(matches: MatchSummary[]): Ranking[] {
 }
 
 export async function listMatches(): Promise<MatchList> {
-  const files = await readdir(/*turbopackIgnore: true*/ DATA_DIR).catch(() => [] as string[]);
-  const read = await Promise.all(files.filter((f) => f.endsWith('.jsonl')).map((f) => readMatch(f.slice(0, -6))));
-  const matches = read.flatMap((m) => (m ? [m.summary] : [])).sort((a, b) => b.id.localeCompare(a.id));
+  const store = getStore();
+  const ids = await store.ids().catch(() => [] as string[]);
+  const read = await Promise.all(
+    ids.map(async (id) => {
+      const kept = await store.summary(id);
+      if (kept) return kept;
+      const match = await readMatch(id);
+      if (match?.summary.status === 'finished') await store.setSummary(id, match.summary);
+      return match?.summary;
+    }),
+  );
+  const matches = read.flatMap((m) => (m ? [m] : [])).sort((a, b) => b.id.localeCompare(a.id));
   return { matches, ranking: ranking(matches) };
 }
 
