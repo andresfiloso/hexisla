@@ -1,7 +1,7 @@
 node_modules
 .env*
-matches/
-data/
+/matches/
+/data/
 *.log
 .DS_Store
 .next/
