@@ -4,6 +4,8 @@ export interface SeatState {
   resources: Bag;
   devCards: DevCard[];
   playedGuards: number;
+  /** Length of the longest continuous path of roads. */
+  longestPath: number;
   roads: number[];
   settlements: number[];
   cities: number[];

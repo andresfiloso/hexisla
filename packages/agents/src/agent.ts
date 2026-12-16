@@ -3,7 +3,7 @@ import { FatalPlayerError, type DecisionRequest, type Player } from '@hexisla/pl
 import { decodeOpen, encode, normalizeCode } from './codes.ts';
 import { PaidModelError } from './free-models.ts';
 import { complete as gatewayComplete, type Complete } from './gateway.ts';
-import { SYSTEM, buildPrompt } from './prompt.ts';
+import { SYSTEM, buildPrompt, canScore } from './prompt.ts';
 
 export interface AgentLog {
   model: string;
@@ -74,6 +74,21 @@ export function resolve(code: string, { legal, view }: DecisionRequest): Action 
   return fair && covers(mine, open.give) ? open : null;
 }
 
+/** Why a move was refused, said so the model can fix it on the retry. */
+function refusal(code: string, { legal, view }: DecisionRequest): string {
+  const not = `"${code}" is not one of the options`;
+  const trading = view.phase === 'main' || view.phase === 'tradeResponse';
+  if (!trading || !(/^(offer|counter)\b/.test(code) || code.includes(' for '))) return `${not}: copy one exactly`;
+  const verb = view.phase === 'main' ? 'offer' : 'counter';
+  const open = decodeOpen(/^(offer|counter) /.test(code) ? code : `${verb} ${code}`);
+  if (!open || (open.type !== 'offerTrade' && open.type !== 'counterTrade')) {
+    return `${not}: write a trade as "${verb} wheat=2 for ore=1", where the number is how many cards`;
+  }
+  if (!legal.some((a) => a.type === open.type)) return `${not}: you cannot ${verb} a trade now`;
+  if (!covers(view.hand!.resources, open.give)) return `${not}: you do not hold the cards you give`;
+  return `${not}: both sides need cards, and not the same resource`;
+}
+
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 export function createAgent(options: AgentOptions): Agent {
@@ -104,7 +119,8 @@ export function createAgent(options: AgentOptions): Agent {
     const planned = view.phase === 'main' || view.phase === 'roadworks';
     if (planned && !request.error && view.turn === planTurn && view.current === view.viewer && plan.length > 0) {
       const next = resolve(plan.shift()!, request);
-      if (next) {
+      // A build that only became possible now could not be in the plan: ask again before ending the turn.
+      if (next && !(next.type === 'endTurn' && canScore(view, legal))) {
         report?.({ origin: 'plan', model: queue[0] });
         return next;
       }
@@ -134,7 +150,7 @@ export function createAgent(options: AgentOptions): Agent {
       log.why = answer.why;
       log.moves = answer.moves;
       const action = resolve(answer.moves[0], request);
-      if (!action) throw new Error(`"${answer.moves[0]}" is not one of the options`);
+      if (!action) throw new Error(refusal(answer.moves[0], request));
       plan = answer.moves.slice(1);
       planTurn = view.turn;
       failures = 0;

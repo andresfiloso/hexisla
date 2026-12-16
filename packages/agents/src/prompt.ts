@@ -17,7 +17,7 @@ Resources: wood, brick, sheep, wheat, ore.
 Costs: road = wood+brick. settlement = wood+brick+sheep+wheat (1 point). city = 2 wheat + 3 ore (upgrades a settlement, 2 points). development card = sheep+wheat+ore.
 Each turn two dice are rolled; buildings on hexes with that number collect (settlement 1, city 2). A 7 moves the bandit: hands over 7 cards discard half, the bandit blocks a hex and steals a card.
 Longest road (5+) and most guards played (3+) give 2 points each. Longest road counts the longest continuous path of your roads, not how many roads you have; a rival building cuts a path.
-"wheat8" means a wheat hex with number 8. Numbers near 7 are rolled more often.
+"wheat(8)" means a wheat hex with number 8, not 8 cards. Numbers near 7 are rolled more often.
 
 Answer with ONE JSON object and nothing else:
 {"why": "<one short sentence>", "moves": ["<move>", ...]}
@@ -28,7 +28,7 @@ const cards = (b: Bag) => RESOURCES.filter((r) => b[r] > 0).map((r) => `${r}=${b
 
 function hexLabel(view: PlayerView, id: number): string {
   const h = view.board.hexes[id];
-  return `${h.terrain}${h.token ?? ''}${view.bandit === id ? '(bandit)' : ''}`;
+  return `${h.terrain}${h.token === null ? '' : `(${h.token})`}${view.bandit === id ? '(bandit)' : ''}`;
 }
 
 function spot(view: PlayerView, vertex: number): string {
@@ -101,6 +101,27 @@ function effects(view: PlayerView, action: Action): string[] {
   }
 }
 
+/** Pairs of roads that take longest road when no single road does. */
+function roadPairs(view: PlayerView): string {
+  const me = view.viewer!;
+  if (view.phase !== 'main' && view.phase !== 'roadworks') return '';
+  if (view.longestRoad.holder === me || view.players[me].roads.length > PIECES.roads - 2) return '';
+  const takes = (layout: Layout) => longestRoadAward(layout, view.longestRoad.holder).holder === me;
+  const open = (layout: Layout) => view.board.edges.filter((e) => canPlaceRoad(layout, me, e.id)).map((e) => e.id);
+  if (open(view).some((id) => takes(withPiece(view, { road: id })))) return '';
+  const pairs = new Map<string, string>();
+  for (const first of open(view)) {
+    const after = { ...view, players: withPiece(view, { road: first }).players } as PlayerView;
+    for (const second of open(after)) {
+      const key = [first, second].sort((a, b) => a - b).join();
+      if (!pairs.has(key) && takes(withPiece(after, { road: second }))) pairs.set(key, `road ${first} then road ${second}`);
+    }
+  }
+  if (pairs.size === 0) return '';
+  const result = ['takes longest road (+2)', ...wins(view, 2)].join(', ');
+  return `Two roads that together would give you longest road (${result}), each costs wood+brick unless free: ${[...pairs.values()].slice(0, 4).join('; ')}.`;
+}
+
 /** Edges that lengthen the viewer's path, listed while a road cannot be paid for yet. */
 function roadTargets(view: PlayerView, legal: Action[]): string {
   const me = view.viewer!;
@@ -114,6 +135,15 @@ function roadTargets(view: PlayerView, legal: Action[]): string {
   return targets.length ? `Roads that would lengthen your path once you can pay wood+brick: ${targets.join('; ')}.` : '';
 }
 
+/** A build that scores is available: a settlement, a city or the winning road. */
+export const canScore = (view: PlayerView, legal: Action[]): boolean =>
+  legal.some(
+    (a) =>
+      a.type === 'buildSettlement' ||
+      a.type === 'buildCity' ||
+      (a.type === 'buildRoad' && effects(view, a).includes('you win')),
+  );
+
 function note(view: PlayerView, action: Action): string {
   switch (action.type) {
     case 'buildSettlement':
@@ -124,7 +154,8 @@ function note(view: PlayerView, action: Action): string {
     case 'moveBandit': {
       const owners = view.board.hexes[action.hex].vertices.map((v) => ownerOf(view, v)).filter((o) => o !== -1);
       const h = view.board.hexes[action.hex];
-      return `  ${h.terrain}${h.token ?? ''}, buildings: ${owners.map((o) => `P${o}`).join(' ') || 'none'}`;
+      const names = owners.map((o) => (o === view.viewer ? `P${o}(you)` : `P${o}`));
+      return `  ${hexLabel(view, action.hex)}, buildings: ${names.join(' ') || 'none'}`;
     }
     default:
       return '';
@@ -182,6 +213,7 @@ export function buildPrompt(view: PlayerView, legal: Action[], error?: string): 
     `Bank trade rates: ${RESOURCES.map((r) => `${r} ${hand.ratios[r]}:1`).join(', ')}.`,
     `Longest road: ${view.longestRoad.holder === null ? 'nobody' : `P${view.longestRoad.holder}`}. Most guards: ${view.largestGuard.holder === null ? 'nobody' : `P${view.largestGuard.holder}`}. Cards left in deck: ${view.devDeckSize}.`,
     roadTargets(view, legal),
+    roadPairs(view),
     tradeText(view),
     error ? `Your previous answer was rejected: ${error}` : '',
     'OPTIONS:',

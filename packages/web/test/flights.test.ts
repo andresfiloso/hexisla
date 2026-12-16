@@ -6,7 +6,7 @@ import type { Frame } from '../lib/types.ts';
 const { board } = createGame({ players: 3, seed: 'flights' });
 const seat = () => ({
   resources: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0 },
-  devCards: [], playedGuards: 0, roads: [], settlements: [] as number[], cities: [], points: 0, publicPoints: 0,
+  devCards: [], playedGuards: 0, longestPath: 0, roads: [], settlements: [] as number[], cities: [], points: 0, publicPoints: 0,
 });
 const frame = (patch: Partial<Frame> = {}): Frame => ({
   turn: 1, seat: 0, origin: null, model: null, why: null, ms: null, lines: [], phase: 'main', actor: 0,

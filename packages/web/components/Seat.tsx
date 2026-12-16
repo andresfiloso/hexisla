@@ -58,7 +58,10 @@ export function Seat({ seat, side, model, frame, time }: Props) {
           </svg>
           <span className="who">
             <strong title={model}>{name}</strong>
-            <small>{total} cards{p.playedGuards > 0 && ` · ${p.playedGuards} ${p.playedGuards === 1 ? 'guard' : 'guards'}`}</small>
+            <small>
+              {total} cards{p.playedGuards > 0 && ` · ${p.playedGuards} ${p.playedGuards === 1 ? 'guard' : 'guards'}`}
+              {p.longestPath > 0 && <span title="Longest continuous road"> · road {p.longestPath}</span>}
+            </small>
           </span>
           <span className="points" title={p.points > p.publicPoints ? `${p.publicPoints} visible to the table, ${p.points} with hidden cards` : 'Points'}>
             {p.publicPoints}
@@ -71,8 +74,8 @@ export function Seat({ seat, side, model, frame, time }: Props) {
           </small>
         )}
         <div className="awards">
-          {frame.longestRoad === seat && <em>Longest road</em>}
-          {frame.largestGuard === seat && <em>Largest guard</em>}
+          {frame.longestRoad === seat && <em>Longest road ({p.longestPath})</em>}
+          {frame.largestGuard === seat && <em>Largest guard ({p.playedGuards})</em>}
         </div>
       </div>
       <div className="piles">

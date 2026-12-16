@@ -1,5 +1,5 @@
 /** Reads the JSONL match files. The seed stays here: browsers only get frames. */
-import { actorOf, applyAction, createGame, points, publicPoints, type Action, type GameConfig, type GameEvent, type GameState } from '@hexisla/engine';
+import { actorOf, applyAction, createGame, points, publicPoints, roadLength, type Action, type GameConfig, type GameEvent, type GameState } from '@hexisla/engine';
 import { describe } from '@hexisla/runner/describe';
 import { getStore } from './store.ts';
 import { shortName, type Frame, type MatchData, type MatchList, type MatchSummary, type Ranking, type Status } from './types.ts';
@@ -119,6 +119,7 @@ function snapshot(state: GameState, move: Partial<Frame>): Frame {
       resources: p.resources,
       devCards: [...p.devCards, ...p.newDevCards],
       playedGuards: p.playedGuards,
+      longestPath: roadLength(state, i),
       roads: p.roads,
       settlements: p.settlements,
       cities: p.cities,

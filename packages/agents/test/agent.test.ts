@@ -206,4 +206,33 @@ describe('prompt', () => {
     s.players[0].resources = { wood: 0, brick: 0, sheep: 0, wheat: 4, ore: 0 };
     expect(prompt(s)).toMatch(/once you can pay wood\+brick: road \d+ \(your longest path becomes 5, takes longest road \(\+2\), you win\)/);
   });
+
+  it('lists two roads when one is not enough', () => {
+    const s = oneRoadFromWinning();
+    s.players[0].roads.pop();
+    s.players[0].resources = { wood: 2, brick: 2, sheep: 0, wheat: 0, ore: 0 };
+    expect(prompt(s)).toMatch(/Two roads that together .*you win.*road \d+ then road \d+/);
+  });
+
+  it('writes hex numbers so they cannot be read as card amounts', () => {
+    expect(prompt(mainPhase())).toMatch(/(wood|brick|sheep|wheat|ore)\(\d+\)/);
+    expect(prompt(mainPhase())).not.toMatch(/(wood|brick|sheep|wheat|ore)\d/);
+  });
+
+  it('does not end the turn on a plan while a build is available', async () => {
+    const s = mainPhase();
+    s.players[0].resources = { wood: 0, brick: 0, sheep: 0, wheat: 2, ore: 3 };
+    s.current = 0;
+    let calls = 0;
+    const agent = createAgent({
+      name: 'a',
+      model: 'm',
+      complete: async () => answer(++calls === 1 ? 'buy-card' : 'end', 'end'),
+    });
+    s.players[0].resources = { wood: 0, brick: 0, sheep: 1, wheat: 3, ore: 4 };
+    await agent.decide(request(s));
+    s.players[0].resources = { wood: 0, brick: 0, sheep: 0, wheat: 2, ore: 3 };
+    await agent.decide(request(s));
+    expect(calls).toBe(2);
+  });
 });
