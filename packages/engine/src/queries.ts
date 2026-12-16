@@ -1,26 +1,32 @@
-import { RESOURCES, type GameState, type Resource } from './types.ts';
+import { RESOURCES, type Award, type Board, type GameState, type PlayerState, type Resource } from './types.ts';
+
+/** The pieces on the board: public, so a full state and a player's view both fit. */
+export interface Layout {
+  board: Board;
+  players: Pick<PlayerState, 'roads' | 'settlements' | 'cities'>[];
+}
 
 export const PIECES = { roads: 15, settlements: 5, cities: 4 } as const;
 
-export function buildingOwner(state: GameState, vertex: number): number | null {
+export function buildingOwner(state: Layout, vertex: number): number | null {
   const i = state.players.findIndex((p) => p.settlements.includes(vertex) || p.cities.includes(vertex));
   return i === -1 ? null : i;
 }
 
-export const roadOwner = (state: GameState, edge: number): number | null => {
+export const roadOwner = (state: Layout, edge: number): number | null => {
   const i = state.players.findIndex((p) => p.roads.includes(edge));
   return i === -1 ? null : i;
 };
 
 /** Empty vertex with no building one step away. */
-export const isOpenVertex = (state: GameState, vertex: number): boolean =>
+export const isOpenVertex = (state: Layout, vertex: number): boolean =>
   buildingOwner(state, vertex) === null &&
   state.board.vertices[vertex].neighbors.every((n) => buildingOwner(state, n) === null);
 
-export const touchesOwnRoad = (state: GameState, player: number, vertex: number): boolean =>
+export const touchesOwnRoad = (state: Layout, player: number, vertex: number): boolean =>
   state.board.vertices[vertex].edges.some((e) => state.players[player].roads.includes(e));
 
-export function canPlaceRoad(state: GameState, player: number, edge: number): boolean {
+export function canPlaceRoad(state: Layout, player: number, edge: number): boolean {
   if (roadOwner(state, edge) !== null) return false;
   return state.board.edges[edge].vertices.some((v) => {
     const owner = buildingOwner(state, v);
@@ -52,7 +58,7 @@ export function robbable(state: GameState, hex: number): number[] {
 }
 
 /** Longest trail of the player's roads; rival buildings cut it. */
-export function roadLength(state: GameState, player: number): number {
+export function roadLength(state: Layout, player: number): number {
   const roads = new Set(state.players[player].roads);
   const used = new Set<number>();
   const walk = (vertex: number): number => {
@@ -70,6 +76,19 @@ export function roadLength(state: GameState, player: number): number {
   };
   const starts = new Set([...roads].flatMap((e) => state.board.edges[e].vertices));
   return Math.max(0, ...[...starts].map(walk));
+}
+
+/** Who holds longest road on this layout, given who held it before. */
+export function longestRoadAward(state: Layout, holder: number | null): Award {
+  const lengths = state.players.map((_, i) => roadLength(state, i));
+  const max = Math.max(...lengths);
+  let next: number | null = null;
+  if (max >= 5) {
+    const leaders = lengths.flatMap((n, i) => (n === max ? [i] : []));
+    if (holder !== null && leaders.includes(holder)) next = holder;
+    else if (leaders.length === 1) next = leaders[0];
+  }
+  return { holder: next, size: next === null ? 0 : max };
 }
 
 export function publicPoints(state: GameState, player: number): number {

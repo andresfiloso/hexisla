@@ -1,5 +1,5 @@
 import { COSTS, emptyBag, move, total } from './bag.ts';
-import { PIECES, hasRoadSpot, points, roadLength, robbable, tradeRatio } from './queries.ts';
+import { PIECES, hasRoadSpot, longestRoadAward, points, robbable, tradeRatio } from './queries.ts';
 import { randomInt } from './rng.ts';
 import { RESOURCES, type Action, type Bag, type DevCard, type GameEvent, type GameState } from './types.ts';
 import { normalize, validate } from './validate.ts';
@@ -252,16 +252,9 @@ function produce(s: GameState, sum: number, events: GameEvent[]): void {
 }
 
 function updateLongestRoad(s: GameState, events: GameEvent[]): void {
-  const lengths = s.players.map((_, i) => roadLength(s, i));
-  const max = Math.max(...lengths);
   const { holder } = s.longestRoad;
-  let next: number | null = null;
-  if (max >= 5) {
-    const leaders = lengths.flatMap((n, i) => (n === max ? [i] : []));
-    if (holder !== null && leaders.includes(holder)) next = holder;
-    else if (leaders.length === 1) next = leaders[0];
-  }
-  s.longestRoad = { holder: next, size: next === null ? 0 : max };
+  s.longestRoad = longestRoadAward(s, holder);
+  const next = s.longestRoad.holder;
   if (next !== holder) events.push({ type: 'award', award: 'longestRoad', holder: next });
 }
 

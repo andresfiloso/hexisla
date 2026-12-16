@@ -4,6 +4,7 @@ import { FatalPlayerError, randomBot, type DecisionRequest } from '@hexisla/play
 import { runMatch } from '../../runner/src/match.ts';
 import { createAgent, parseAnswer, resolve } from '../src/agent.ts';
 import { decodeOpen, encode } from '../src/codes.ts';
+import { buildPrompt } from '../src/prompt.ts';
 import { PaidModelError, isFree } from '../src/free-models.ts';
 import type { Complete } from '../src/gateway.ts';
 
@@ -163,5 +164,46 @@ describe('agent', () => {
     const result = await runMatch({ config: { seed: 'text', maxTurns: 60 }, players: seats });
     expect(result.state.phase).toBe('gameOver');
     expect(result.fallbacks).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('prompt', () => {
+  /** Seat 0 is one point short, with a path of four roads that one more would turn into longest road. */
+  function oneRoadFromWinning(): GameState {
+    const s = mainPhase();
+    const path = [0];
+    const edges: number[] = [];
+    while (edges.length < 4) {
+      const edge = s.board.vertices[path.at(-1)!].edges.find((e) => {
+        return !s.board.edges[e].vertices.every((v) => path.includes(v));
+      })!;
+      edges.push(edge);
+      path.push(s.board.edges[edge].vertices.find((v) => !path.includes(v))!);
+    }
+    for (const p of s.players) Object.assign(p, { roads: [], settlements: [], cities: [] });
+    Object.assign(s.players[0], { roads: edges, settlements: [path[0]] });
+    s.current = 0;
+    s.config.victoryPoints = 3;
+    return s;
+  }
+
+  const prompt = (s: GameState) => {
+    const { view, legal } = request(s);
+    return buildPrompt(view, legal);
+  };
+
+  it('says which road takes longest road and wins', () => {
+    const s = oneRoadFromWinning();
+    s.players[0].resources = { wood: 1, brick: 1, sheep: 0, wheat: 0, ore: 0 };
+    const text = prompt(s);
+    expect(text).toContain('4 roads (longest path 4)');
+    expect(text).toMatch(/^road \d+ {2}# .*your longest path becomes 5, takes longest road \(\+2\), you win$/m);
+    expect(text).not.toContain('once you can pay');
+  });
+
+  it('lists that road even before it can be paid for', () => {
+    const s = oneRoadFromWinning();
+    s.players[0].resources = { wood: 0, brick: 0, sheep: 0, wheat: 4, ore: 0 };
+    expect(prompt(s)).toMatch(/once you can pay wood\+brick: road \d+ \(your longest path becomes 5, takes longest road \(\+2\), you win\)/);
   });
 });
