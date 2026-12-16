@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cues } from '../lib/cues.ts';
 import { hold } from '../lib/pace.ts';
-import { shortName, type MatchData, type MatchList } from '../lib/types.ts';
+import { duration, shortName, type MatchData, type MatchList } from '../lib/types.ts';
 import { Hand } from './Hand.tsx';
 import { Log } from './Log.tsx';
 import { Scene } from './Scene.tsx';
@@ -110,6 +110,7 @@ export function Viewer() {
 
   const frame = match?.frames[index];
   const live = match?.summary.status === 'live';
+  const thinking = match?.frames.slice(0, index + 1).reduce((sum, f) => sum + (f.ms ?? 0), 0) ?? 0;
 
   const toggle = (name: 'matches' | 'log') => setPanel(panel === name ? null : name);
 
@@ -121,6 +122,7 @@ export function Viewer() {
         {frame && match && (
           <>
             <span>Turn {frame.turn}</span>
+            {thinking > 0 && <span title="Time spent deciding, all players">⏱ {duration(thinking)}</span>}
             <span className="thinking">
               {frame.winner !== null
                 ? `${shortName(match.summary.seats[frame.winner])} won`

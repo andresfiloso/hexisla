@@ -18,5 +18,5 @@ export const CARD_LABEL = {
   roadworks: 'Roadworks',
   bounty: 'Bounty',
   monopoly: 'Monopoly',
-  landmark: 'Landmark',
+  landmark: 'VP',
 } as const;

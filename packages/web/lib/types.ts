@@ -7,6 +7,8 @@ export interface SeatState {
   roads: number[];
   settlements: number[];
   cities: number[];
+  /** What the other players can see: hidden victory point cards are not in it. */
+  publicPoints: number;
   points: number;
 }
 
@@ -18,6 +20,8 @@ export interface Frame {
   origin: string | null;
   model: string | null;
   why: string | null;
+  /** Time taken to decide; null when nobody was asked or the match did not record it. */
+  ms: number | null;
   lines: string[];
   phase: Phase;
   actor: number | null;
@@ -65,3 +69,9 @@ export interface MatchData {
 }
 
 export const shortName = (model: string) => model.split('/').pop()!;
+
+/** `42s`, `3m 05s`. */
+export function duration(ms: number): string {
+  const seconds = Math.round(ms / 1000);
+  return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
+}

@@ -87,6 +87,9 @@ th:first-child, td:first-child { text-align: left; }
 .who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who small { color: var(--muted); }
 .points { margin-left: auto; font-size: 26px; font-weight: 800; color: var(--seat); }
+.points { white-space: nowrap; }
+.points small { font-size: 16px; color: var(--text); }
+.time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .awards { display: flex; gap: 6px; }
 .awards em { font-style: normal; font-size: 11px; font-weight: 700; color: #241a05; background: #f2d98a; border-radius: 10px; padding: 1px 8px; }
 .awards:empty { display: none; }

@@ -210,6 +210,15 @@ describe('development cards', () => {
     expect(validate(s, 0, { type: 'playMonopoly', resource: 'wood' })).toMatch(/one development card/);
   });
 
+  it('can be played before the roll, though nothing can be built or traded yet', () => {
+    const s = mainPhase();
+    s.phase = 'roll';
+    give(s, 0, { wood: 4, brick: 4 });
+    s.players[0].devCards = ['guard', 'monopoly', 'roadworks', 'bounty'];
+    const types = new Set(legalActions(s, 0).map((a) => a.type));
+    expect([...types].sort()).toEqual(['playBounty', 'playGuard', 'playMonopoly', 'playRoadworks', 'roll']);
+  });
+
   it('monopoly and bounty move the right cards', () => {
     const s = mainPhase();
     give(s, 1, { sheep: 2 });

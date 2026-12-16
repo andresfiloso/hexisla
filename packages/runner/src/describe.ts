@@ -1,7 +1,7 @@
 import { RESOURCES, type Action, type Bag, type GameEvent, type Resource } from '@hexisla/engine';
 
 const RESOURCE: Record<Resource, string> = { wood: 'wood', brick: 'brick', sheep: 'sheep', wheat: 'wheat', ore: 'ore' };
-const CARD = { guard: 'guard', roadworks: 'roadworks', bounty: 'bounty', monopoly: 'monopoly', landmark: 'landmark' };
+const CARD = { guard: 'guard', roadworks: 'roadworks', bounty: 'bounty', monopoly: 'monopoly', landmark: 'victory point' };
 
 const cards = (b: Bag) => RESOURCES.filter((r) => b[r] > 0).map((r) => `${b[r]} ${RESOURCE[r]}`).join(' + ');
 

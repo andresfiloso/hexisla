@@ -1,5 +1,6 @@
 import { PIECES } from '@hexisla/engine';
-import { shortName, type Frame } from '../lib/types.ts';
+import type { SeatTime } from '../lib/timing.ts';
+import { duration, shortName, type Frame } from '../lib/types.ts';
 import { DevelopmentCard, ResourceCard } from './Cards.tsx';
 import { RESOURCE_ORDER, SEAT_COLORS } from './theme.ts';
 
@@ -28,9 +29,10 @@ interface Props {
   side: Side;
   model: string;
   frame: Frame;
+  time: SeatTime;
 }
 
-export function Seat({ seat, side, model, frame }: Props) {
+export function Seat({ seat, side, model, frame, time }: Props) {
   const p = frame.players[seat];
   const color = SEAT_COLORS[seat];
   const active = frame.actor === seat;
@@ -58,8 +60,16 @@ export function Seat({ seat, side, model, frame }: Props) {
             <strong title={model}>{name}</strong>
             <small>{total} cards{p.playedGuards > 0 && ` · ${p.playedGuards} ${p.playedGuards === 1 ? 'guard' : 'guards'}`}</small>
           </span>
-          <span className="points" title="Points">{p.points}</span>
+          <span className="points" title={p.points > p.publicPoints ? `${p.publicPoints} visible to the table, ${p.points} with hidden cards` : 'Points'}>
+            {p.publicPoints}
+            {p.points > p.publicPoints && <small> ({p.points})</small>}
+          </span>
         </header>
+        {time.total > 0 && (
+          <small className="time" title="Time spent deciding: total and average per model call">
+            ⏱ {duration(time.total)}{time.calls > 0 && ` · ${duration(time.average)} avg`}
+          </small>
+        )}
         <div className="awards">
           {frame.longestRoad === seat && <em>Longest road</em>}
           {frame.largestGuard === seat && <em>Largest guard</em>}

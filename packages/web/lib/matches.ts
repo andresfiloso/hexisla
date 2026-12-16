@@ -1,5 +1,5 @@
 /** Reads the JSONL match files. The seed stays here: browsers only get frames. */
-import { actorOf, applyAction, createGame, points, type Action, type GameConfig, type GameEvent, type GameState } from '@hexisla/engine';
+import { actorOf, applyAction, createGame, points, publicPoints, type Action, type GameConfig, type GameEvent, type GameState } from '@hexisla/engine';
 import { describe } from '@hexisla/runner/describe';
 import { getStore } from './store.ts';
 import { shortName, type Frame, type MatchData, type MatchList, type MatchSummary, type Ranking, type Status } from './types.ts';
@@ -15,6 +15,7 @@ interface DecisionRow {
   origin: string;
   model?: string;
   why?: string;
+  ms?: number;
 }
 type Row =
   | { type: 'match'; version: number; config: GameConfig; seats: string[] }
@@ -107,6 +108,7 @@ function snapshot(state: GameState, move: Partial<Frame>): Frame {
     origin: null,
     model: null,
     why: null,
+    ms: null,
     lines: [],
     ...move,
     phase: state.phase,
@@ -120,6 +122,7 @@ function snapshot(state: GameState, move: Partial<Frame>): Frame {
       roads: p.roads,
       settlements: p.settlements,
       cities: p.cities,
+      publicPoints: publicPoints(state, i),
       points: points(state, i),
     })),
     trade: state.trade && { seat: state.current, ...state.trade },
@@ -141,7 +144,7 @@ export function framesOf({ config, decisions, summary }: MatchFile, from = 0): M
     if (i + 1 < from) return;
     const lines = result.events.flatMap((e: GameEvent) => describe(e, names) ?? []);
     frames.push(
-      snapshot(state, { turn: d.turn, seat: d.seat, origin: d.origin, model: d.model ?? null, why: d.why ?? null, lines }),
+      snapshot(state, { turn: d.turn, seat: d.seat, origin: d.origin, model: d.model ?? null, why: d.why ?? null, ms: d.ms ?? null, lines }),
     );
   });
   return { summary, board, frames, total: decisions.length + 1 };

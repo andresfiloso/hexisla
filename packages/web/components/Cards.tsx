@@ -18,7 +18,8 @@ const GLYPH: Record<DevCard, string> = {
   roadworks: 'M12 40 L19 12 H25 L32 40 H26 L23 18 H21 L18 40 Z',
   bounty: 'M13 22 H31 V41 H13 Z M11 17 H33 V22 H11 Z M20 12 H24 V17 H20 Z',
   monopoly: 'M11 38 L9 18 L17 26 L22 13 L27 26 L35 18 L33 38 Z',
-  landmark: 'M22 11 L34 22 H31 V40 H26 V30 H18 V40 H13 V22 H10 Z',
+  // A trophy: cup, two handles, stem and base.
+  landmark: 'M15 11 H29 V14 H35 Q35 24 28 25 Q26 29 24 30 V36 H29 V41 H15 V36 H20 V30 Q18 29 16 25 Q9 24 9 14 H15 Z M12 17 Q13 21 15.5 22 L15 17 Z M32 17 H29 L28.500 22 Q31 21 32 17 Z',
 };
 
 export function DevelopmentCard({ card }: { card: DevCard }) {

@@ -35,6 +35,8 @@ export interface Decision extends Omit<DecisionMeta, 'origin'> {
   origin: DecisionMeta['origin'] | 'forced' | 'fallback';
   turn: number;
   seat: number;
+  /** Time the player took, retry included. Absent on forced moves. */
+  ms?: number;
   view: PlayerView;
   legal: Action[];
   action: Action;
@@ -95,7 +97,9 @@ export async function playTurn({ state, players, timeoutMs = 60_000 }: TurnOptio
   let fallback = false;
 
   // A forced move needs no decision, so it costs no model call.
+  let ms: number | undefined;
   if (asked) {
+    const started = Date.now();
     let chosen: Action | null = null;
     let error: string | undefined;
     // One retry only: every attempt can cost quota.
@@ -128,6 +132,7 @@ export async function playTurn({ state, players, timeoutMs = 60_000 }: TurnOptio
       meta = { origin: 'fallback' };
     }
     action = chosen ?? defaultAction(legal);
+    ms = Date.now() - started;
   }
 
   const turn = state.turn;
@@ -135,7 +140,7 @@ export async function playTurn({ state, players, timeoutMs = 60_000 }: TurnOptio
   // The action as logged by the engine, without any extra field a player sent.
   const logged = result.events[0];
   if (logged.type === 'action') action = logged.action;
-  return { state: result.state, seat, decision: { ...meta, turn, seat, view, legal, action }, events: result.events, asked, fallback };
+  return { state: result.state, seat, decision: { ...meta, turn, seat, ms, view, legal, action }, events: result.events, asked, fallback };
 }
 
 export async function runMatch({ config, players, timeoutMs = 60_000, onEvent, onMove, onDecision }: MatchOptions): Promise<MatchResult> {

@@ -4,10 +4,10 @@ import type { Frame } from '../lib/types.ts';
 
 const seat = () => ({
   resources: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0 },
-  devCards: [], playedGuards: 0, roads: [] as number[], settlements: [], cities: [], points: 0,
+  devCards: [], playedGuards: 0, roads: [] as number[], settlements: [], cities: [], points: 0, publicPoints: 0,
 });
 const frame = (patch: Partial<Frame> = {}): Frame => ({
-  turn: 1, seat: 0, origin: null, model: null, why: null, lines: [], phase: 'main', actor: 0,
+  turn: 1, seat: 0, origin: null, model: null, why: null, ms: null, lines: [], phase: 'main', actor: 0,
   dice: null, bandit: 0, players: [seat(), seat()], trade: null, longestRoad: null, largestGuard: null, winner: null,
   ...patch,
 });

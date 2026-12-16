@@ -2,6 +2,7 @@
 import type { Board as BoardData } from '@hexisla/engine';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lastRoll, rollCounts } from '../lib/cues.ts';
+import { seatTimes } from '../lib/timing.ts';
 import { tradeView } from '../lib/trade.ts';
 import type { Frame } from '../lib/types.ts';
 import { Board, HEX } from './Board.tsx';
@@ -33,6 +34,7 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
   const frame = frames[index];
   const roll = lastRoll(frames, index);
   const trade = tradeView(frames, index);
+  const times = seatTimes(frames, index, seats.length);
 
   const hexAt = useCallback(
     (id: number) => {
@@ -77,7 +79,7 @@ export function Scene({ board, seats, frames, index }: { board: BoardData; seats
           {roll && <Dice dice={roll.dice} rollId={roll.at} stale={!frame.dice} />}
           <DiceStats counts={rollCounts(frames, index)} last={frame.dice ? frame.dice[0] + frame.dice[1] : null} />
           {seats.map((model, seat) => (
-            <Seat key={seat} seat={seat} side={SIDES[seats.length][seat]} model={model} frame={frame} />
+            <Seat key={seat} seat={seat} side={SIDES[seats.length][seat]} model={model} frame={frame} time={times[seat]} />
           ))}
           {trade && <TradeOffer trade={trade} seats={seats} />}
           <Flights board={board} frames={frames} index={index} sides={SIDES[seats.length]} hexAt={hexAt} />
